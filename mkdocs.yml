@@ -1,0 +1,96 @@
+site_name: Библиотека конспектов
+site_description: Конспекты с 1 по 4 курс, разложенные по семестрам, предметам и темам
+# После подключения домена или GitHub Pages укажите здесь адрес сайта, например:
+# site_url: https://saememontag.github.io/notes.library/
+
+docs_dir: docs
+use_directory_urls: true
+
+# Черновики не попадают на сайт: папки и файлы, начинающиеся с «_», и файлы *.draft.md
+exclude_docs: |
+  _*
+  **/_*
+  *.draft.md
+
+theme:
+  name: material
+  language: ru
+  custom_dir: overrides
+  icon:
+    logo: material/bookshelf
+  favicon: assets/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Тёмная тема
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Светлая тема
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.path
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - toc.follow
+
+plugins:
+  - search:
+      lang: [ru, en]
+
+hooks:
+  - hooks/library.py
+
+markdown_extensions:
+  - toc:
+      permalink: true
+  - admonition
+  - attr_list
+  - md_in_html
+  - footnotes
+  - def_list
+  - tables
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.caret
+  - pymdownx.tilde
+  - pymdownx.arithmatex:
+      generic: true
+
+extra:
+  # Адрес Cloudflare Worker для формы обратной связи (см. worker/README.md).
+  # Пока пусто — на странице «Обратная связь» показываются только контакты.
+  feedback_endpoint: ""
+  # Необязательно: ключ сайта Cloudflare Turnstile (защита формы от спама)
+  turnstile_sitekey: ""
+  # Контакты, которые показываются на странице «Обратная связь»
+  contact_email: ""
+  contact_telegram: ""
+
+extra_css:
+  - assets/css/library.css
+
+extra_javascript:
+  - assets/js/mathjax-config.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js

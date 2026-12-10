@@ -1,0 +1,42 @@
+/* Каталог тем */
+.katalog-filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 .4rem; }
+.katalog-filters input, .katalog-filters select,
+.fb-form input, .fb-form select, .fb-form textarea, .fb-check input {
+  font: inherit; font-size: .8rem; padding: .45rem .6rem; border-radius: .3rem;
+  border: 1px solid var(--md-default-fg-color--lighter);
+  background: var(--md-default-bg-color); color: var(--md-default-fg-color);
+}
+.katalog-filters input { flex: 1 1 16rem; }
+.katalog-count { color: var(--md-default-fg-color--light); font-size: .75rem; }
+.md-typeset table.katalog { display: table; width: 100%; }
+.md-typeset table.katalog td:first-child, .md-typeset table.katalog td:nth-child(2) { white-space: nowrap; }
+.katalog-tag {
+  display: inline-block; margin-left: .4rem; padding: 0 .4rem; border-radius: 1rem;
+  font-size: .65rem; background: var(--md-accent-fg-color--transparent);
+}
+
+/* Обратная связь */
+.fb-form { display: grid; gap: .8rem; max-width: 36rem; }
+.fb-form label { display: grid; gap: .25rem; font-size: .75rem; font-weight: 600; }
+.fb-hp { position: absolute !important; left: -9999px; }
+.fb-status { min-height: 1.2em; font-size: .75rem; }
+.fb-status.error { color: var(--md-typeset-del-color, #c62828); }
+.fb-ticket, .fb-reply {
+  border-left: .2rem solid var(--md-accent-fg-color); padding: .6rem .9rem;
+  background: var(--md-code-bg-color); border-radius: .2rem; margin: 1rem 0;
+}
+.fb-ticket code { font-size: .9rem; }
+.fb-check form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.fb-reply small { color: var(--md-default-fg-color--light); }
+.fb-contacts { margin-top: 2rem; }
+
+.md-typeset table.katalog { border-collapse: collapse; font-size: .75rem;
+  border: 1px solid var(--md-typeset-table-color); border-radius: .1rem; }
+.md-typeset table.katalog th { text-align: left; font-weight: 700; padding: .6rem .8rem;
+  background: var(--md-default-fg-color--lightest); }
+.md-typeset table.katalog td { padding: .5rem .8rem; border-top: .05rem solid var(--md-typeset-table-color);
+  vertical-align: top; }
+.md-typeset table.katalog tbody tr:hover { background: var(--md-accent-fg-color--transparent); }
+
+#fb-root [hidden] { display: none !important; }
+.fb-form input, .fb-form select, .fb-form textarea { font-weight: 400; }

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <meta name="feedback-endpoint" content="{{ config.extra.feedback_endpoint or '' }}">
+  <meta name="turnstile-sitekey" content="{{ config.extra.turnstile_sitekey or '' }}">
+  <meta name="contact-email" content="{{ config.extra.contact_email or '' }}">
+  <meta name="contact-telegram" content="{{ config.extra.contact_telegram or '' }}">
+{% endblock %}

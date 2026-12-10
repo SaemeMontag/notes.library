@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Панель владельца · Библиотека конспектов</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #fff; --fg: #1d2033; --muted: #6b6f85; --line: #e2e4ee;
+    --accent: #3f51b5; --accent-2: #ffb300; --danger: #c62828; --ok: #2e7d32;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #15161e; --card: #1e2030; --fg: #e6e7ef; --muted: #9aa0b8; --line: #2e3148; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--fg); }
+  header { background: var(--accent); color: #fff; padding: .8rem 1.2rem; display: flex;
+           align-items: center; gap: 1rem; flex-wrap: wrap; }
+  header h1 { font-size: 1.05rem; margin: 0; flex: 1; }
+  header a { color: #fff; opacity: .85; font-size: .85rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.2rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem; }
+  input, textarea, select, button { font: inherit; }
+  input, textarea, select { width: 100%; padding: .55rem .7rem; border: 1px solid var(--line);
+                            border-radius: 7px; background: var(--bg); color: var(--fg); }
+  textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+  button { border: 0; border-radius: 7px; padding: .5rem 1rem; cursor: pointer; background: var(--accent);
+           color: #fff; }
+  button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  button.danger { background: var(--danger); }
+  button:disabled { opacity: .55; cursor: default; }
+  .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: .88rem; }
+  .tabs { display: flex; gap: .3rem; margin-bottom: 1rem; }
+  .tabs button { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+  .tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 1rem; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .list { display: flex; flex-direction: column; gap: .4rem; max-height: 70vh; overflow: auto; }
+  .item { text-align: left; background: var(--card); color: var(--fg); border: 1px solid var(--line);
+          padding: .6rem .7rem; border-radius: 8px; }
+  .item.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .item b { display: block; font-weight: 600; font-size: .92rem; }
+  .badge { display: inline-block; font-size: .72rem; padding: 0 .45rem; border-radius: 1rem;
+           background: var(--line); color: var(--fg); }
+  .badge.new { background: var(--accent-2); color: #000; }
+  pre.text { white-space: pre-wrap; word-break: break-word; background: var(--bg); padding: .8rem;
+             border-radius: 8px; margin: .5rem 0; font: 14px/1.5 system-ui, sans-serif; }
+  .comment { border-left: 3px solid var(--accent); padding-left: .8rem; margin: .8rem 0; }
+  .comment.note { border-color: var(--muted); opacity: .8; }
+  .msg { padding: .6rem .8rem; border-radius: 8px; margin: .6rem 0; font-size: .9rem; }
+  .msg.err { background: #c6282822; color: var(--danger); }
+  .msg.ok { background: #2e7d3222; color: var(--ok); }
+  .preview { border: 1px solid var(--line); border-radius: 8px; padding: .2rem 1rem; max-height: 65vh; overflow: auto; }
+  label { display: block; font-size: .85rem; font-weight: 600; margin: .7rem 0 .25rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Панель владельца библиотеки</h1>
+  <span id="who" class="muted" style="color:#fff"></span>
+  <a href="../">← на сайт</a>
+  <button id="logout" class="secondary" style="color:#fff;border-color:#ffffff66" hidden>Выйти</button>
+</header>
+
+<main>
+  <!-- ВХОД -->
+  <section id="login" class="card" style="max-width:560px;margin:2rem auto">
+    <h2 style="margin-top:0">Вход по ключу доступа GitHub</h2>
+    <p class="muted">
+      Эта страница ничего не показывает без ключа: обращения и правила хранятся в закрытом
+      репозитории и загружаются напрямую из GitHub. Ключ не отправляется никуда, кроме api.github.com.
+    </p>
+    <label for="token">Fine-grained personal access token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
+    <label for="repo">Репозиторий</label>
+    <input id="repo" type="text" value="SaemeMontag/notes.library">
+    <label class="row" style="font-weight:400"><input id="remember" type="checkbox" style="width:auto">
+      Запомнить на этом устройстве (иначе — до закрытия вкладки)</label>
+    <div class="row" style="margin-top:1rem"><button id="login-btn">Войти</button></div>
+    <div id="login-msg"></div>
+    <details style="margin-top:1rem" class="muted">
+      <summary>Какой ключ нужен?</summary>
+      <p>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens →
+      Generate new token. Repository access: <i>Only select repositories</i> → notes.library.
+      Permissions: <b>Issues — Read and write</b>, <b>Contents — Read and write</b>.
+      Срок действия — на ваше усмотрение (например, 90 дней).</p>
+    </details>
+  </section>
+
+  <!-- ПАНЕЛЬ -->
+  <section id="app" hidden>
+    <div class="tabs">
+      <button data-tab="issues" class="active">Обращения</button>
+      <button data-tab="rules">Правила и шаблоны</button>
+    </div>
+
+    <!-- Обращения -->
+    <div id="tab-issues" class="grid">
+      <div class="card">
+        <div class="row" style="margin-bottom:.6rem">
+          <select id="issue-state" style="flex:1">
+            <option value="open">Открытые</option>
+            <option value="closed">Закрытые</option>
+            <option value="all">Все</option>
+          </select>
+          <button id="issues-reload" class="secondary" title="Обновить">↻</button>
+        </div>
+        <div id="issues" class="list"><p class="muted">Загрузка…</p></div>
+      </div>
+      <div class="card" id="issue-view">
+        <p class="muted">Выберите обращение слева.</p>
+      </div>
+    </div>
+
+    <!-- Правила -->
+    <div id="tab-rules" hidden>
+      <div class="card">
+        <div class="row">
+          <select id="rule-file" style="flex:1"></select>
+          <button id="rule-new" class="secondary">+ Новый файл</button>
+        </div>
+        <p class="muted">Файлы из папки <code>rules/</code> репозитория. На сайте они не публикуются.</p>
+        <div class="row" style="margin:.5rem 0">
+          <button id="rule-edit-mode" class="secondary">Редактор</button>
+          <button id="rule-preview-mode" class="secondary">Предпросмотр</button>
+        </div>
+        <textarea id="rule-text" rows="26" spellcheck="true"></textarea>
+        <div id="rule-preview" class="preview" hidden></div>
+        <label for="rule-msg">Описание изменения (сообщение коммита)</label>
+        <input id="rule-msg" type="text" placeholder="Обновлены правила оформления формул">
+        <div class="row" style="margin-top:.8rem"><button id="rule-save">Сохранить в репозиторий</button></div>
+        <div id="rule-status"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var API = "https://api.github.com";
+  var LABEL = "feedback";
+  var RULES_DIR = "rules";
+  var state = { token: "", repo: "", user: null, issue: null, ruleSha: null, rulePath: null };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function msg(el, text, kind) { el.innerHTML = text ? '<div class="msg ' + kind + '">' + esc(text) + "</div>" : ""; }
+  function store(get, key, val) {
+    try {
+      if (get) return sessionStorage.getItem(key) || localStorage.getItem(key);
+      if (val === null) { sessionStorage.removeItem(key); localStorage.removeItem(key); return; }
+      ($("remember").checked ? localStorage : sessionStorage).setItem(key, val);
+    } catch (e) { return null; }
+  }
+  function b64decode(b64) {
+    var bin = atob(b64.replace(/\n/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function b64encode(text) {
+    var bytes = new TextEncoder().encode(text), bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function gh(path, opts) {
+    opts = opts || {};
+    var url = path.indexOf("http") === 0 ? path : API + "/repos/" + state.repo + path;
+    return fetch(url, {
+      method: opts.method || "GET",
+      headers: {
+        Authorization: "Bearer " + state.token,
+        Accept: "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json"
+      },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: "no-store"
+    }).then(function (r) {
+      if (r.status === 204) return null;
+      return r.json().then(function (j) {
+        if (!r.ok) {
+          var e = new Error(j.message || ("Ошибка " + r.status));
+          e.status = r.status;
+          throw e;
+        }
+        return j;
+      });
+    });
+  }
+
+  // ------------------------------------------------------------ вход
+  function login(token, repo, silent) {
+    state.token = token; state.repo = repo;
+    return gh(API + "/repos/" + repo).then(function (r) {
+      if (!r.permissions || !r.permissions.push) throw new Error("У ключа нет прав на запись в этот репозиторий");
+      return gh(API + "/user").catch(function () { return { login: "владелец" }; });
+    }).then(function (u) {
+      state.user = u;
+      store(false, "nl-token", token);
+      store(false, "nl-repo", repo);
+      $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
+      $("who").textContent = "@" + u.login + " · " + repo;
+      loadIssues();
+    }).catch(function (e) {
+      state.token = "";
+      if (!silent) msg($("login-msg"), e.status === 401 ? "Ключ недействителен или истёк" :
+        e.status === 404 ? "Репозиторий не найден или у ключа нет к нему доступа" : e.message, "err");
+    });
+  }
+  $("login-btn").onclick = function () {
+    var t = $("token").value.trim(), r = $("repo").value.trim();
+    if (!t) return msg($("login-msg"), "Вставьте ключ доступа", "err");
+    login(t, r);
+  };
+  $("token").addEventListener("keydown", function (e) { if (e.key === "Enter") $("login-btn").click(); });
+  $("logout").onclick = function () { store(false, "nl-token", null); location.reload(); };
+
+  // ------------------------------------------------------------ вкладки
+  document.querySelectorAll(".tabs button").forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("active", x === b); });
+      $("tab-issues").hidden = b.dataset.tab !== "issues";
+      $("tab-rules").hidden = b.dataset.tab !== "rules";
+      if (b.dataset.tab === "rules" && !state.rulePath) loadRuleList();
+    };
+  });
+
+  // ------------------------------------------------------------ обращения
+  function loadIssues() {
+    var box = $("issues");
+    box.innerHTML = '<p class="muted">Загрузка…</p>';
+    gh("/issues?labels=" + LABEL + "&state=" + $("issue-state").value + "&per_page=100&sort=updated")
+      .then(function (list) {
+        if (!list.length) { box.innerHTML = '<p class="muted">Обращений нет.</p>'; return; }
+        box.innerHTML = "";
+        list.forEach(function (it) {
+          var b = document.createElement("button");
+          b.className = "item";
+          b.innerHTML = "<b>#" + it.number + " " + esc(it.title) + "</b>" +
+            '<span class="muted">' + new Date(it.created_at).toLocaleString("ru-RU") + "</span> " +
+            (it.comments ? '<span class="badge">ответов: ' + it.comments + "</span>"
+                         : (it.state === "open" ? '<span class="badge new">без ответа</span>' : "")) +
+            (it.state === "closed" ? ' <span class="badge">закрыто</span>' : "");
+          b.onclick = function () {
+            box.querySelectorAll(".item").forEach(function (x) { x.classList.remove("active"); });
+            b.classList.add("active");
+            openIssue(it.number);
+          };
+          box.appendChild(b);
+        });
+      })
+      .catch(function (e) { box.innerHTML = ""; msg(box, e.message, "err"); });
+  }
+  $("issue-state").onchange = loadIssues;
+  $("issues-reload").onclick = loadIssues;
+
+  function cleanBody(body) {
+    return String(body || "").replace(/^<!-- ticket-hash: [0-9a-f]+ -->\n?/, "")
+      .replace(/\n_Ответьте комментарием[^\n]*_\s*$/, "")
+      .replace(/^~{3,}(text)?$/gm, "").replace(/\*\*/g, "").replace(/\\([\\`*_{}\[\]<>()#+!|~])/g, "$1")
+      .replace(/@\u200b/g, "@").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function openIssue(n) {
+    var view = $("issue-view");
+    view.innerHTML = '<p class="muted">Загрузка…</p>';
+    Promise.all([gh("/issues/" + n), gh("/issues/" + n + "/comments?per_page=100")]).then(function (res) {
+      var it = res[0], comments = res[1];
+      state.issue = it;
+      var h = "<h3 style='margin-top:0'>#" + it.number + " " + esc(it.title) + "</h3>" +
+        '<p class="muted">' + new Date(it.created_at).toLocaleString("ru-RU") +
+        ' · <a href="' + esc(it.html_url) + '" target="_blank" rel="noopener">открыть на GitHub</a></p>' +
+        '<pre class="text">' + esc(cleanBody(it.body)) + "</pre>";
+      comments.forEach(function (c) {
+        var note = c.body.trimStart().charAt(0) === "!";
+        h += '<div class="comment' + (note ? " note" : "") + '"><span class="muted">' +
+          (note ? "Внутренняя заметка · " : "Ответ · ") + new Date(c.created_at).toLocaleString("ru-RU") +
+          '</span><pre class="text">' + esc(c.body) + "</pre></div>";
+      });
+      h += '<label for="reply">Ваш ответ</label>' +
+        '<textarea id="reply" rows="6" placeholder="Ответ увидит автор обращения по номеру и коду. ' +
+        'Начните текст с «!», чтобы оставить внутреннюю заметку."></textarea>' +
+        '<div class="row" style="margin-top:.6rem">' +
+        '<button id="reply-send">Ответить</button>' +
+        '<button id="reply-close" class="secondary">Ответить и закрыть</button>' +
+        '<button id="toggle-state" class="secondary">' + (it.state === "open" ? "Закрыть" : "Открыть снова") + "</button>" +
+        "</div><div id='reply-msg'></div>";
+      view.innerHTML = h;
+      $("reply-send").onclick = function () { reply(false); };
+      $("reply-close").onclick = function () { reply(true); };
+      $("toggle-state").onclick = function () { setState(it.state === "open" ? "closed" : "open"); };
+    }).catch(function (e) { view.innerHTML = ""; msg(view, e.message, "err"); });
+  }
+
+  function reply(close) {
+    var text = $("reply").value.trim();
+    if (!text) return msg($("reply-msg"), "Напишите ответ", "err");
+    var n = state.issue.number;
+    gh("/issues/" + n + "/comments", { method: "POST", body: { body: text } })
+      .then(function () { return close ? gh("/issues/" + n, { method: "PATCH", body: { state: "closed" } }) : null; })
+      .then(function () { openIssue(n); loadIssues(); })
+      .catch(function (e) { msg($("reply-msg"), e.message, "err"); });
+  }
+  function setState(s) {
+    var n = state.issue.number;
+    gh("/issues/" + n, { method: "PATCH", body: { state: s } })
+      .then(function () { openIssue(n); loadIssues(); })
+      .catch(function (e) { msg($("reply-msg"), e.message, "err"); });
+  }
+
+  // ------------------------------------------------------------ правила
+  function listDir(path) {
+    return gh("/contents/" + path).then(function (items) {
+      var files = [], dirs = [];
+      items.forEach(function (i) {
+        if (i.type === "file" && /\.(md|txt)$/i.test(i.name)) files.push(i.path);
+        if (i.type === "dir") dirs.push(listDir(i.path));
+      });
+      return Promise.all(dirs).then(function (sub) { return files.concat.apply(files, sub); });
+    });
+  }
+  function loadRuleList(select) {
+    var sel = $("rule-file");
+    sel.innerHTML = "<option>Загрузка…</option>";
+    listDir(RULES_DIR).then(function (paths) {
+      sel.innerHTML = paths.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + "</option>"; }).join("");
+      var target = select || (paths.indexOf(RULES_DIR + "/RULES.md") >= 0 ? RULES_DIR + "/RULES.md" : paths[0]);
+      if (target) { sel.value = target; loadRule(target); }
+    }).catch(function (e) { sel.innerHTML = ""; msg($("rule-status"), e.message, "err"); });
+  }
+  function loadRule(path) {
+    msg($("rule-status"), "", "");
+    $("rule-text").value = "Загрузка…";
+    gh("/contents/" + encodeURI(path)).then(function (f) {
+      state.rulePath = path; state.ruleSha = f.sha;
+      $("rule-text").value = b64decode(f.content);
+      showEditor();
+    }).catch(function (e) { msg($("rule-status"), e.message, "err"); });
+  }
+  $("rule-file").onchange = function () { loadRule(this.value); };
+  $("rule-new").onclick = function () {
+    var name = prompt("Имя нового файла внутри rules/ (например, shablony/laboratornaya.md):");
+    if (!name) return;
+    name = name.replace(/^\/+|\.\.+/g, "");
+    if (!/\.md$/i.test(name)) name += ".md";
+    state.rulePath = RULES_DIR + "/" + name; state.ruleSha = null;
+    var sel = $("rule-file");
+    sel.insertAdjacentHTML("beforeend", '<option value="' + esc(state.rulePath) + '">' + esc(state.rulePath) + " (новый)</option>");
+    sel.value = state.rulePath;
+    $("rule-text").value = "# \n";
+    showEditor();
+  };
+  function showEditor() { $("rule-text").hidden = false; $("rule-preview").hidden = true; }
+  $("rule-edit-mode").onclick = showEditor;
+  $("rule-preview-mode").onclick = function () {
+    var html = window.marked ? marked.parse($("rule-text").value) : "<pre>" + esc($("rule-text").value) + "</pre>";
+    $("rule-preview").innerHTML = window.DOMPurify ? DOMPurify.sanitize(html) : esc($("rule-text").value);
+    $("rule-text").hidden = true; $("rule-preview").hidden = false;
+  };
+  $("rule-save").onclick = function () {
+    var btn = this; btn.disabled = true;
+    var body = {
+      message: $("rule-msg").value.trim() || ("Правка " + state.rulePath + " через панель владельца"),
+      content: b64encode($("rule-text").value)
+    };
+    if (state.ruleSha) body.sha = state.ruleSha;
+    gh("/contents/" + encodeURI(state.rulePath), { method: "PUT", body: body })
+      .then(function (r) {
+        state.ruleSha = r.content.sha;
+        $("rule-msg").value = "";
+        var opt = $("rule-file").selectedOptions[0];
+        if (opt) opt.textContent = state.rulePath;
+        msg($("rule-status"), "Сохранено: коммит " + r.commit.sha.slice(0, 7), "ok");
+      })
+      .catch(function (e) {
+        msg($("rule-status"), e.status === 409 ? "Файл изменился в репозитории — перезагрузите его и повторите" : e.message, "err");
+      })
+      .finally(function () { btn.disabled = false; });
+  };
+
+  // ------------------------------------------------------------ автологин
+  var savedRepo = store(true, "nl-repo");
+  if (savedRepo) $("repo").value = savedRepo;
+  var saved = store(true, "nl-token");
+  if (saved) login(saved, $("repo").value.trim(), true);
+})();
+</script>
+</body>
+</html>
