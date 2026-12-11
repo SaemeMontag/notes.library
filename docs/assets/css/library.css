@@ -40,3 +40,11 @@
 
 #fb-root [hidden] { display: none !important; }
 .fb-form input, .fb-form select, .fb-form textarea { font-weight: 400; }
+
+/* Шапка конспекта: дата, преподаватель, группа */
+.md-typeset .note-meta {
+  margin: -.6rem 0 1.4rem; padding: .5rem .8rem; border-radius: .2rem;
+  background: var(--md-code-bg-color); font-size: .75rem; line-height: 1.6;
+}
+.md-typeset .note-meta p { margin: 0; }
+.katalog-info { color: var(--md-default-fg-color--light); }
