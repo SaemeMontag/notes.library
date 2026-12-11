@@ -79,7 +79,8 @@ markdown_extensions:
       generic: true
 
 extra:
-  # Адрес Cloudflare Worker для формы обратной связи (см. worker/README.md).
+  # Адрес Cloudflare Worker для формы обратной связи
+  # (инструкция — worker/README.md в закрытом репозитории notes.library-private).
   # Пока пусто — на странице «Обратная связь» показываются только контакты.
   feedback_endpoint: ""
   # Необязательно: ключ сайта Cloudflare Turnstile (защита формы от спама)

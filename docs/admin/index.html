@@ -72,12 +72,13 @@
     <h2 style="margin-top:0">Вход по ключу доступа GitHub</h2>
     <p class="muted">
       Эта страница ничего не показывает без ключа: обращения и правила хранятся в закрытом
-      репозитории и загружаются напрямую из GitHub. Ключ не отправляется никуда, кроме api.github.com.
+      репозитории <code>notes.library-private</code> и загружаются напрямую из GitHub.
+      Ключ не отправляется никуда, кроме api.github.com.
     </p>
     <label for="token">Fine-grained personal access token</label>
     <input id="token" type="password" autocomplete="off" placeholder="github_pat_…">
     <label for="repo">Репозиторий</label>
-    <input id="repo" type="text" value="SaemeMontag/notes.library">
+    <input id="repo" type="text" value="SaemeMontag/notes.library-private">
     <label class="row" style="font-weight:400"><input id="remember" type="checkbox" style="width:auto">
       Запомнить на этом устройстве (иначе — до закрытия вкладки)</label>
     <div class="row" style="margin-top:1rem"><button id="login-btn">Войти</button></div>
@@ -85,7 +86,7 @@
     <details style="margin-top:1rem" class="muted">
       <summary>Какой ключ нужен?</summary>
       <p>GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens →
-      Generate new token. Repository access: <i>Only select repositories</i> → notes.library.
+      Generate new token. Repository access: <i>Only select repositories</i> → <b>notes.library-private</b> (только он).
       Permissions: <b>Issues — Read and write</b>, <b>Contents — Read and write</b>.
       Срок действия — на ваше усмотрение (например, 90 дней).</p>
     </details>
@@ -392,7 +393,7 @@
 
   // ------------------------------------------------------------ автологин
   var savedRepo = store(true, "nl-repo");
-  if (savedRepo) $("repo").value = savedRepo;
+  if (savedRepo && savedRepo !== "SaemeMontag/notes.library") $("repo").value = savedRepo;
   var saved = store(true, "nl-token");
   if (saved) login(saved, $("repo").value.trim(), true);
 })();
